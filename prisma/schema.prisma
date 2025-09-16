@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String     @unique @db.ObjectId
+  user        User       @relation(fields: [userId], references: [id])
+  name        String
+  dob         DateTime
+  gender      String
+  nationality String
+  email       String   @unique
+  mobile      String
+  address     String
+  photo       String?
+  allergies   Allergy[] @relation("PatientAllergies")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Allergy {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String
+  remarks   String?
+  patient   Patient  @relation("PatientAllergies", fields: [patientId], references: [id])
+  patientId String   @db.ObjectId
+}
+
+model User {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String    @unique
+  password      String
+  patient       Patient?
+  isVerified    Boolean   @default(false)
+  otp           String?
+  otpExpiresAt  DateTime?
+  resetToken    String?
+  resetExpiresAt DateTime?
+  createdAt     DateTime  @default(now())
+}
